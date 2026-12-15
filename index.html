@@ -90,6 +90,8 @@ textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #d39a1
     </div>
     <p class="nmsg" id="nMsg">Hoặc gõ tên, số bất kỳ vào ô dưới.</p>
     <textarea id="names" spellcheck="false" aria-label="Danh sách tên"></textarea>
+    <div class="dup" id="dupBox" hidden><span id="dupMsg"></span><button class="btn" id="dedupe">Xoá trùng</button></div>
+    <style>.dup[hidden]{display:none!important}.dup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #ffc94a88;background:#ffc94a14;color:#ffe08a;font-size:14px}.dup span{flex:1 1 220px}.dup .btn{min-height:38px;padding:6px 14px}</style>
     <style>
     .nums{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
     .nums input{width:92px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#071233;color:var(--ink);padding:6px 10px;font-size:16px;font-weight:600}
@@ -118,7 +120,7 @@ textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #d39a1
     <div class="row">
       <label class="chip"><input type="checkbox" id="slowOn" checked>Hiện kết quả từ từ</label>
       <span class="lbl dur" style="width:auto;margin:0">mỗi phần cách <input type="number" id="slowSec" min="0.5" max="30" step="0.5" value="3" inputmode="decimal" aria-label="Số giây giữa mỗi phần"> giây</span>
-      <span class="lbl" style="margin-top:0">Số hiện từng chữ số (có số 0 phía trước cho đủ độ dài), chữ hiện từng từ.</span>
+      <span class="lbl" style="margin-top:0">Chờ trước khi hiện phần đầu tiên, rồi số hiện từng chữ số (có số 0 phía trước cho đủ độ dài), chữ hiện từng từ.</span>
     </div>
     <div class="row">
       <button class="btn" id="shuffle">Xáo trộn</button>
@@ -228,13 +230,25 @@ function rebuild(){
   });
   balls.forEach((b,k)=>b.c=BALLC[k%BALLC.length]);
 }
+// fair random integer in [0,n) from the browser's secure generator
+function randInt(n){
+  try{const lim=Math.floor(4294967296/n)*n,u=new Uint32Array(1);do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%n}
+  catch(e){return Math.floor(Math.random()*n)}
+}
+function checkDup(){
+  const c=new Map();items.forEach(x=>c.set(x,(c.get(x)||0)+1));
+  const d=[...c].filter(([,k])=>k>1);
+  $('dupBox').hidden=!d.length;
+  if(d.length){const show=d.slice(0,6).map(([x,k])=>x+' ('+k+')').join(', ')+(d.length>6?' và '+(d.length-6)+' tên khác':'');
+    $('dupMsg').textContent='Có tên bị trùng: '+show+'. Mỗi lần trùng là thêm 1 quả cầu, nên tên đó có tỉ lệ trúng cao hơn.'}
+}
 function refresh(){
   if(state!=='idle'&&state!=='shown')return;
   items=parse();
   $('count').textContent=items.length+' mục';
   spinBtn.disabled=items.length<1;
   store.set('wj-names',ta.value);
-  rebuild();wake();
+  checkDup();rebuild();wake();
 }
 
 // ---------- physics ----------
@@ -396,7 +410,7 @@ function spin(){
   if(out&&state==='shown')out=null;
   held=null;guiding=false;
   state='spin';phaseT=0;spinDur=reduce?1:Math.max(.3,durSec()-2.1);guideAt=Math.max(0,spinDur-1.2);
-  winBall=balls[Math.floor(Math.random()*balls.length)];winIdx=winBall.i;hardStop=false;
+  winBall=balls[randInt(balls.length)];winIdx=winBall.i;hardStop=false;
   spinBtn.textContent='DỪNG';spinBtn.classList.add('stop');spinBtn.disabled=false;ta.disabled=true;
   if($('musicOn').checked&&songURL)playMusic(true);else if(previewing)stopMusic(0);
   for(const b of balls){b.vy-=600+Math.random()*600;b.vx+=(Math.random()-.5)*600}
@@ -444,14 +458,14 @@ function done(){
     parts=name.padStart(w,'0').split('');
   }else parts=name.split(/(\s+)/).filter(p=>p.length);
   revealParts=parts.map(p=>{const sp=document.createElement('span');sp.textContent=p;el.append(sp);return sp});
-  const slow=$('slowOn').checked&&revealParts.filter(sp=>sp.textContent.trim()).length>1;
+  const slow=$('slowOn').checked;
   const removeMode=document.querySelector('input[name=mode]:checked').value==='remove';
   $('removeBtn').style.display=removeMode?'none':'';
   $('okBtn').textContent=removeMode?'OK, bỏ ra':'OK';
   revealIdx=0;
   revealParts.forEach(sp=>{if(slow&&sp.textContent.trim())sp.className='hid'});
   modal.classList.add('show');fitName();
-  if(slow){$('okBtn').parentElement.style.visibility='hidden';modal.querySelector('.box').classList.add('revealing');revealNext()}
+  if(slow){$('okBtn').parentElement.style.visibility='hidden';modal.querySelector('.box').classList.add('revealing');revealT=setTimeout(revealNext,slowSec()*1000)}
   else finishReveal();
   fireworks();
 }
@@ -657,7 +671,7 @@ ta.addEventListener('input',refresh);
 ['sepSpace','sepComma','sepLine'].forEach(id=>$(id).addEventListener('change',()=>{store.set('wj-'+id,$(id).checked?'1':'0');refresh()}));
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>store.set('wj-mode',r.value)));
 $('sound').addEventListener('change',()=>store.set('wj-sound',$('sound').checked?'1':'0'));
-$('shuffle').onclick=()=>{const l=items.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}ta.value=l.join($('sepLine').checked?'\n':', ');winIdx=-1;refresh()};
+$('shuffle').onclick=()=>{const l=items.slice();for(let i=l.length-1;i>0;i--){const j=randInt(i+1);[l[i],l[j]]=[l[j],l[i]]}ta.value=l.join($('sepLine').checked?'\n':', ');winIdx=-1;refresh()};
 $('sample').onclick=()=>{ta.value=SAMPLE;winIdx=-1;refresh()};
 $('clear').onclick=()=>{ta.value='';winIdx=-1;refresh();ta.focus()};
 $('nGen').onclick=()=>{
@@ -681,6 +695,7 @@ function setCollapsed(c){
 }
 $('toggle').onclick=()=>setCollapsed(!document.body.classList.contains('collapsed'));
 if(store.get('wj-collapsed')==='1')setCollapsed(true);
+$('dedupe').onclick=()=>{const u=[...new Set(items)];ta.value=u.join($('sepLine').checked?'\n':$('sepComma').checked?', ':' ');winIdx=-1;refresh()};
 $('clrHist').onclick=()=>{history=[];renderHist()};
 
 // ---------- init ----------
