@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -176,7 +175,15 @@ textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #d39a1
 .modal.show{display:grid}
 .box{position:relative;width:98vw;height:96vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vh 2vw;border-radius:22px;background:radial-gradient(ellipse at 50% 38%,#1f6a45,#0b2a1d 58%,#5a0e14);border:3px solid #f5c84c;box-shadow:0 0 0 6px #ffc94a22,0 0 80px #ffc94a66,inset 0 0 120px #ffc94a22;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-.box p{margin:0;color:#ffe08a;font:800 8vh/1.1 "Baloo 2",sans-serif;letter-spacing:.02em;text-shadow:0 0 24px #ffc94a88,0 4px 0 #5a0c10}
+.gift{display:block;height:21vh;flex:none;overflow:visible;margin:2.5vh auto .5vh;filter:drop-shadow(0 6px 14px #0008);transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
+.gift.big{transform:translateY(27vh) scale(2.1)}
+.gift .all{transform-origin:120px 206px}
+.gift .lid{transform-origin:200px 108px;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}
+.gift .shine{opacity:0;transition:opacity .5s}
+.gift.wait .all{animation:shk 1.1s ease-in-out infinite}
+.gift.open .lid{transform:translate(10px,-16px) rotate(18deg)}
+.gift.open .shine{opacity:1}
+@keyframes shk{0%,45%,100%{transform:none}55%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}75%{transform:rotate(-4deg)}85%{transform:rotate(3deg)}}
 .box .big .pend{position:relative;color:transparent;text-shadow:none}
 .box .big .pend::after{content:'?';position:absolute;inset:0;color:#ffffff38;text-align:center}
 .box .big .hid{visibility:hidden}
@@ -189,7 +196,33 @@ textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #d39a1
 </style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="winName">
   <div class="box">
-    <p>CHÚC MỪNG</p>
+    <svg class="gift" id="gift" viewBox="0 0 240 220" role="img" aria-label="Hộp quà">
+      <defs>
+        <linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#e8383b"/><stop offset=".55" stop-color="#c3161f"/><stop offset="1" stop-color="#8a0c14"/></linearGradient>
+        <linearGradient id="gL" x1="0" x2="1"><stop offset="0" stop-color="#ff5a55"/><stop offset=".55" stop-color="#d81f28"/><stop offset="1" stop-color="#a01019"/></linearGradient>
+        <linearGradient id="gG" x1="0" x2="1"><stop offset="0" stop-color="#ffeeb0"/><stop offset=".5" stop-color="#f3c14e"/><stop offset="1" stop-color="#c4851c"/></linearGradient>
+        <radialGradient id="gB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff3c2"/><stop offset=".5" stop-color="#f0bb45"/><stop offset="1" stop-color="#b87614"/></radialGradient>
+        <radialGradient id="gS"><stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd76a" stop-opacity=".5"/><stop offset="1" stop-color="#ffc23a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="120" cy="208" rx="88" ry="9" fill="#000" opacity=".35"/>
+      <g class="all">
+        <ellipse class="shine" cx="120" cy="104" rx="118" ry="100" fill="url(#gS)"/>
+        <rect x="46" y="104" width="148" height="102" rx="7" fill="url(#gR)"/>
+        <g fill="#fff" opacity=".85"><circle cx="66" cy="136" r="3.4"/><circle cx="87" cy="160" r="3.4"/><circle cx="64" cy="183" r="3.4"/><circle cx="154" cy="160" r="3.4"/><circle cx="176" cy="136" r="3.4"/><circle cx="174" cy="183" r="3.4"/></g>
+        <rect x="104" y="104" width="32" height="102" fill="url(#gG)"/>
+        <rect x="46" y="104" width="148" height="12" fill="#000" opacity=".22"/>
+        <g class="lid">
+          <rect x="36" y="78" width="168" height="32" rx="7" fill="url(#gL)"/>
+          <rect x="102" y="78" width="36" height="32" fill="url(#gG)"/>
+          <path d="M36 88q0-14 15-14h138q15 0 15 14q-9.0 13 -18 0q-12.0 17 -24 0q-10.0 10 -20 0q-12.0 16 -24 0q-9.0 11 -18 0q-12.0 17 -24 0q-10.0 11 -20 0q-10.0 14 -20 0z" fill="#fff"/>
+          <path d="M116 70l-26 36 13-3 7 11 14-40zM124 70l26 36-13-3-7 11-14-40z" fill="#d99a2b"/>
+          <path d="M120 66C98 26 58 22 55 46c-2 22 38 30 65 20z" fill="url(#gB)"/>
+          <path d="M120 66c22-40 62-44 65-20 2 22-38 30-65 20z" fill="url(#gB)"/>
+          <path d="M111 62C95 42 73 37 70 48c-1 10 21 17 41 14zM129 62c16-20 38-25 41-14 1 10-21 17-41 14z" fill="#8f560c" opacity=".55"/>
+          <rect x="107" y="53" width="26" height="24" rx="9" fill="url(#gB)" stroke="#a8690f" stroke-width="1.5"/>
+        </g>
+      </g>
+    </svg>
     <div class="big" id="winName"></div>
     <div class="row">
       <button class="btn primary" id="okBtn">OK</button>
@@ -462,6 +495,7 @@ function done(){
   $('okBtn').textContent=removeMode?'OK, bỏ ra':'OK';
   revealIdx=0;
   revealParts.forEach(sp=>{if(slow&&sp.textContent.trim())sp.className='hid'});
+  $('gift').setAttribute('class',slow?'gift wait big':'gift wait');
   modal.classList.add('show');fitName();
   if(slow){$('okBtn').parentElement.style.visibility='hidden';modal.querySelector('.box').classList.add('revealing');revealT=setTimeout(revealNext,slowSec()*1000)}
   else finishReveal();
@@ -471,6 +505,7 @@ function revealNext(){
   clearTimeout(revealT);
   while(revealIdx<revealParts.length&&!revealParts[revealIdx].textContent.trim())revealIdx++;
   if(revealIdx>=revealParts.length){finishReveal();return}
+  $('gift').classList.remove('big');
   const sp=revealParts[revealIdx++];sp.className='on';beep(700+revealIdx*120,.18,.08,'triangle');
   const more=revealParts.slice(revealIdx).some(x=>x.textContent.trim());
   if(more)revealT=setTimeout(revealNext,slowSec()*1000);else finishReveal();
@@ -478,7 +513,7 @@ function revealNext(){
 function finishReveal(){
   clearTimeout(revealT);revealT=null;
   revealParts.forEach(sp=>{if(sp.className!=='on')sp.className=sp.textContent.trim()?'on':''});
-  revealIdx=revealParts.length;
+  revealIdx=revealParts.length;$('gift').setAttribute('class','gift open');
   modal.querySelector('.box').classList.remove('revealing');
   $('okBtn').parentElement.style.visibility='';$('okBtn').focus();
   fanfare();if(!reduce)for(let i=0;i<3;i++)setTimeout(()=>burst(fx.width*(.2+Math.random()*.6),fx.height*(.15+Math.random()*.3)),i*160);
